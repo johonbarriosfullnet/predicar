@@ -1,36 +1,53 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FavoritosService {
-  static Future<void> guardarFavorito(String texto) async {
-    final prefs = await SharedPreferences.getInstance();
-    List<String> favoritos = prefs.getStringList('favoritos') ?? [];
+  static const String _key = 'favoritos';
 
-    if (!favoritos.contains(texto)) {
-      favoritos.add(texto);
-      await prefs.setStringList('favoritos', favoritos);
+  // 🔥 CACHÉ EN MEMORIA: se carga 1 sola vez
+  static Set<String>? _cache;
+
+  /// Carga los favoritos desde disco UNA sola vez
+  static Future<Set<String>> _cargarCache() async {
+    if (_cache != null) return _cache!;
+    final prefs = await SharedPreferences.getInstance();
+    _cache = (prefs.getStringList(_key) ?? []).toSet();
+    return _cache!;
+  }
+
+  /// 🔥 Devuelve TODOS los favoritos (1 sola llamada a disco)
+  static Future<Set<String>> obtenerFavoritos() async {
+    return await _cargarCache();
+  }
+
+  /// 🔥 Verifica si un texto es favorito (O(1), sin tocar disco)
+  static Future<bool> esFavorito(String texto) async {
+    final cache = await _cargarCache();
+    return cache.contains(texto);
+  }
+
+  static Future<void> guardarFavorito(String texto) async {
+    final cache = await _cargarCache();
+    if (cache.add(texto)) {
+      await _persistir();
     }
   }
 
-  static Future<List<String>> obtenerFavoritos() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getStringList('favoritos') ?? [];
-  }
-
   static Future<void> eliminarFavorito(String texto) async {
-    final prefs = await SharedPreferences.getInstance();
-    List<String> favoritos = prefs.getStringList('favoritos') ?? [];
-    favoritos.remove(texto);
-    await prefs.setStringList('favoritos', favoritos);
+    final cache = await _cargarCache();
+    if (cache.remove(texto)) {
+      await _persistir();
+    }
   }
 
   static Future<void> limpiarFavoritos() async {
+    _cache?.clear();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('favoritos');
+    await prefs.remove(_key);
   }
 
-  static Future<bool> esFavorito(String texto) async {
+  /// Escribe la cache actualizada a disco
+  static Future<void> _persistir() async {
     final prefs = await SharedPreferences.getInstance();
-    List<String> favoritos = prefs.getStringList('favoritos') ?? [];
-    return favoritos.contains(texto);
+    await prefs.setStringList(_key, _cache!.toList());
   }
 }

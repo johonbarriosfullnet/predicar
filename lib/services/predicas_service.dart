@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
+import 'package:predicar/models/libro_model.dart.dart';
 
 class PredicasService {
-  static Future<Map<String, dynamic>> cargarLibro(String nombre) async {
+  static Future<LibroModel> cargarLibro(String nombre) async {
     final data = await rootBundle.loadString('assets/predicas/$nombre.json');
-    return json.decode(data);
+    final json = jsonDecode(data) as Map<String, dynamic>;
+    return LibroModel.fromJson(json);
   }
 }

@@ -17,7 +17,7 @@ class _FavoritosScreenState extends State<FavoritosScreen> {
   }
 
   void cargar() async {
-    favoritos = await FavoritosService.obtenerFavoritos();
+    favoritos = (await FavoritosService.obtenerFavoritos()).toList();
     setState(() {});
   }
 
