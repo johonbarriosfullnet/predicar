@@ -60,7 +60,6 @@ class CapitulosScreen extends StatelessWidget {
                     final capitulo = libro.capitulos[i];
                     final imagen =
                         'assets/images/capitulos/${(i + 1).toString().toLowerCase()}.jpg';
-
                     return GestureDetector(
                       onTap: () {
                         Navigator.push(
@@ -89,21 +88,14 @@ class CapitulosScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                           child: Stack(
                             children: [
-                              /// 🖼️ IMAGEN DE FONDO
                               Positioned.fill(
                                 child: Image.asset(imagen, fit: BoxFit.cover),
                               ),
-
-                              /// 🌑 CAPA OSCURA PARA CONTRASTE
                               Positioned.fill(
                                 child: Container(
-                                  color: Colors.black.withOpacity(
-                                    0.5,
-                                  ), // ✅ Más oscuro para mejor legibilidad
+                                  color: Colors.black.withOpacity(0.5),
                                 ),
                               ),
-
-                              /// 📝 TÍTULO DEL CAPÍTULO
                               Positioned(
                                 bottom: 8,
                                 left: 8,
@@ -118,14 +110,12 @@ class CapitulosScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
-                                    capitulo
-                                        .titulo, // ✅ Ahora muestra el título
+                                    capitulo.titulo,
                                     textAlign: TextAlign.center,
-                                    maxLines: 3, // ✅ Máximo 3 líneas
+                                    maxLines: 3,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize:
-                                          12, // ✅ Más pequeño para que quepa
+                                      fontSize: 12,
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                       fontStyle: FontStyle.italic,
